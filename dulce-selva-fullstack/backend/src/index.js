@@ -543,10 +543,7 @@ app.get('/api/pagos/estado/:pagoId', async (req, res) => {
     res.status(400).json({ error: 'No se pudo verificar el pago' });
   }
 });
-const { MercadoPagoConfig, Preference, Payment } = require('mercadopago');
-const mpCliente = process.env.MP_ACCESS_TOKEN
-  ? new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN })
-  : null;
+
 app.listen(PORT, () => {
   console.log(`Servidor Dulce Selva corriendo en http://localhost:${PORT}`);
 });
