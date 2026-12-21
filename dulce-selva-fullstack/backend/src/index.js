@@ -364,15 +364,24 @@ app.get('/api/reservas', async (req, res) => {
 
 app.post('/api/reservas', async (req, res) => {
   try {
-    const { nombre, telefono, fechaEntrega, detalle, emailUsuario, usuarioId } = req.body;
+    const { nombre, telefono, fechaEntrega, detalle, usuarioId } = req.body;
+
+    // Solo se puede reservar con una cuenta: el usuario debe existir
+    const usuario = usuarioId
+      ? await prisma.usuario.findUnique({ where: { id: Number(usuarioId) } })
+      : null;
+    if (!usuario) {
+      return res.status(401).json({ error: 'Para hacer una reserva primero debes iniciar sesión.' });
+    }
+
     const reserva = await prisma.reserva.create({
       data: {
         nombre,
         telefono,
         fechaEntrega,
         detalle,
-        emailUsuario,
-        usuarioId: usuarioId || null,
+        emailUsuario: usuario.email,
+        usuarioId: usuario.id,
       },
     });
     res.status(201).json(reserva);
