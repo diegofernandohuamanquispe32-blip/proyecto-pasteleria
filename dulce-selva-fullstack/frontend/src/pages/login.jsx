@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import connectDB from '../api/connectDB';
 import { loginConGoogle } from '../services/authService';
+import { loginConGoogle, recuperarContrasena } from '../services/authService';
 
 export default function Login() {
   const contexto = useCart() || {};
@@ -165,6 +166,27 @@ export default function Login() {
       setCargando(false);
     }
   };
+
+  const manejarRecuperar = async () => {
+    const email = form.email.trim().toLowerCase();
+    if (!email) {
+      alert('Primero escribe tu correo electrónico arriba.');
+      return;
+    }
+    setCargando(true);
+    try {
+      await recuperarContrasena(email);
+      alert('Te enviamos un enlace a tu correo para restablecer tu contraseña. Revisa también Spam.');
+    } catch (err) {
+      console.error('Error al recuperar contraseña:', err);
+      alert(err.message || 'No se pudo enviar el correo de recuperación.');
+    } finally {
+      setCargando(false);
+    }
+  };
+
+
+
 
   const cerrarSesion = () => {
     localStorage.removeItem('dulceSelvaUser');
@@ -455,6 +477,28 @@ export default function Login() {
                   {verPass ? 'Ocultar' : 'Ver'}
                 </button>
               </div>
+
+              {modo === 'login' && (
+                <button
+                  type="button"
+                  onClick={manejarRecuperar}
+                  disabled={cargando}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#4A2E2B',
+                    cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    marginTop: '6px',
+                    marginBottom: '10px',
+                    textAlign: 'right',
+                    width: '100%',
+                  }}
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+               )
+              }
 
               <button type="submit" disabled={cargando} className="btn-ingresar">
                 {cargando
