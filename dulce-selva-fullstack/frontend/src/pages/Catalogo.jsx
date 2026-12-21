@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import connectDB from '../api/connectDB';
-import { loginConGoogle } from '../services/authService';
+import { loginConGoogle, recuperarContrasena } from '../services/authService';
 
 const RESPALDO_FOTOS = {
   tortas: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80',
@@ -547,6 +547,24 @@ export default function Catalogo() {
       }
     } catch (err) {
       setErrorAuth(err.response?.data?.error || 'No se pudo iniciar sesión con Google.');
+    } finally {
+      setCargandoAuth(false);
+    }
+  };
+  // Recuperar contraseña desde la ventana de la página principal
+  const manejarRecuperarCatalogo = async () => {
+    const email = formAuth.email.trim().toLowerCase();
+    if (!email) {
+      setErrorAuth('Primero escribe tu correo electrónico arriba.');
+      return;
+    }
+    setErrorAuth('');
+    setCargandoAuth(true);
+    try {
+      await recuperarContrasena(email);
+      alert('Te enviamos un enlace a tu correo para restablecer tu contraseña. Revisa también Spam.');
+    } catch (err) {
+      setErrorAuth('No se pudo enviar el correo de recuperación. Verifica el correo.');
     } finally {
       setCargandoAuth(false);
     }
@@ -1884,6 +1902,7 @@ export default function Catalogo() {
                 <div className="auth_modal_box__label_row">
                   <label>Contraseña <span>*</span></label>
                 </div>
+                
                 <div className="auth_modal_box__pass">
                   <input
                     type={verPass ? 'text' : 'password'}
@@ -1900,7 +1919,16 @@ export default function Catalogo() {
                   </button>
                 </div>
               </div>
-
+              {modoAuth === 'login' && (
+                <button
+                  type="button"
+                  onClick={manejarRecuperarCatalogo}
+                  disabled={cargandoAuth}
+                  style={{ background: 'none', border: 'none', color: '#4A2E2B', cursor: 'pointer', fontSize: '0.85rem', textAlign: 'right', width: '100%', marginBottom: '10px' }}
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={cargandoAuth}
