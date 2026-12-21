@@ -2,7 +2,18 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const { PrismaClient } = require('@prisma/client');
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getAuth } = require('firebase-admin/auth');
+const crypto = require('crypto');
 
+initializeApp({
+  credential: cert({
+    projectId: process.env.FIREBASE_PROJECT_ID,
+    clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+    // Render guarda la clave en una sola línea: se convierten los \n en saltos reales
+    privateKey: (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n'),
+  }),
+});
 const prisma = new PrismaClient();
 async function enviarAGoogleSheets(payload) {
   const url = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
@@ -158,7 +169,57 @@ app.post('/api/auth/login', async (req, res) => {
     res.status(500).json({ error: 'Error al iniciar sesión' });
   }
 });
+// Ingreso con Google (Firebase): Google confirma quién es la persona
+// y aquí buscamos o creamos su usuario en la base de datos
+app.post('/api/auth/firebase', async (req, res) => {
+  try {
+    const { idToken } = req.body;
 
+    // 1. Verificar con Google que el token es real y no venció
+    const datos = await getAuth().verifyIdToken(idToken);
+    const email = datos.email.toLowerCase();
+
+    // 2. ¿Ya entró antes con Google? Lo buscamos por su identificador de Google
+    let usuario = await prisma.usuario.findUnique({ where: { firebaseUid: datos.uid } });
+
+    if (!usuario) {
+      // 3. ¿Ya tenía cuenta con ese correo? (registrada con correo y contraseña)
+      const existente = await prisma.usuario.findUnique({ where: { email } });
+
+      if (existente) {
+        // Solo se vincula si Google confirma que el correo es suyo
+        if (!datos.email_verified) {
+          return res.status(403).json({ error: 'Verifica tu correo antes de vincular tu cuenta' });
+        }
+        usuario = await prisma.usuario.update({
+          where: { id: existente.id },
+          data: { firebaseUid: datos.uid },
+        });
+      } else {
+        // 4. Es nuevo: lo creamos como CLIENTE con los datos de Google
+        const partes = (datos.name || 'Cliente').trim().split(' ');
+        usuario = await prisma.usuario.create({
+          data: {
+            nombre: partes[0],
+            apellido: partes.slice(1).join(' '),
+            celular: '',
+            email,
+            pass: crypto.randomBytes(32).toString('hex'), // no se usa: la contraseña la maneja Google
+            rol: 'CLIENTE',
+            firebaseUid: datos.uid,
+          },
+        });
+      }
+    }
+
+    // 5. Respondemos con el usuario, pero SIN la contraseña
+    const { pass, firebaseUid, ...publico } = usuario;
+    res.json(publico);
+  } catch (error) {
+    console.error('Error en /api/auth/firebase:', error.message);
+    res.status(401).json({ error: 'No se pudo verificar la cuenta de Google' });
+  }
+});
 app.get('/api/clientes', async (req, res) => {
   try {
     const clientes = await prisma.usuario.findMany({
