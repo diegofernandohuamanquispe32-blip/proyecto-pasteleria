@@ -158,9 +158,8 @@ export default function Carrito() {
     }
   };
 
-  const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&color=3E2420&data=${encodeURIComponent(
-    `DULCE SELVA E.I.R.L. | RUC: 20608451290 | Yape/Plin: 982345678 | Monto: S/ ${totalPagar.toFixed(2)}`
-  )}`;
+  // QR real de Yape (imagen guardada en frontend/public)
+  const qrUrl = encodeURI('/WhatsApp Image 2026-12-21 at 2.59.00 PM.jpeg');
 
   return (
     <div className="checkout_page">
