@@ -472,17 +472,28 @@ export default function Catalogo() {
 
   const enviarReserva = async (e) => {
     e.preventDefault();
+
+    // Para reservar hay que iniciar sesión: así la reserva queda en "Mi cuenta"
+    if (!usuario?.id) {
+      alert('Para hacer una reserva primero debes iniciar sesión o crear una cuenta.');
+      setModoAuth('login');
+      setErrorAuth('');
+      setModalAuth(true);
+      return;
+    }
+
     try {
       await connectDB.post('/reservas', {
         ...reserva,
         nombre: reserva.nombreCliente,
         detalle: reserva.descripcion,
-        emailUsuario: usuario?.email || 'invitado@dulceselva.pe',
+        emailUsuario: usuario.email,
+        usuarioId: Number(usuario.id),
       });
       alert('¡Solicitud de reserva enviada! Te confirmaremos por WhatsApp en breve.');
       setReserva({ nombreCliente: '', telefono: '', fechaEntrega: '', descripcion: '' });
     } catch (err) {
-      alert('No se pudo enviar la reserva. Verifica que el backend esté activo.');
+      alert(err.response?.data?.error || 'No se pudo enviar la reserva. Verifica que el backend esté activo.');
     }
   };
 
