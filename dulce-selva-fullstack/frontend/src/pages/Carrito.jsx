@@ -84,6 +84,28 @@ export default function Carrito() {
     navigate('/');
   };
 
+  // Mercado Pago solo aparece si está activado en Render (VITE_MP_HABILITADO=true)
+  const mpHabilitado = import.meta.env.VITE_MP_HABILITADO === 'true';
+
+  // Datos que se ponen en el correo del recibo
+  const armarDatosRecibo = (pedido) => ({
+    to_email: usuario?.email,
+    nombre: usuario?.nombre || 'cliente',
+    pedido_id: pedido?.id ?? '-',
+    productos: carrito
+      .map((i) => `${i.cantidad || 1} x ${i.nombre} - S/ ${(Number(i.precio) * Number(i.cantidad || 1)).toFixed(2)}`)
+      .join('\n'),
+    total: totalPagar.toFixed(2),
+    metodo:
+      metodoPago === 'Yape / Plin'
+        ? `Yape/Plin (Op. ${operacionYape.trim()})`
+        : metodoPago === 'Mercado Pago'
+          ? 'Mercado Pago'
+          : 'Tarjeta',
+    fecha_entrega: fechaEntrega,
+    direccion: direccion.trim() || 'Recojo en tienda',
+  });
+
   // Envía el recibo del pedido al correo del cliente (EmailJS)
   const enviarRecibo = async (pedido) => {
     if (!usuario?.email) return; // sin sesión no hay correo al que enviar
@@ -91,18 +113,7 @@ export default function Carrito() {
       await emailjs.send(
         import.meta.env.VITE_EMAILJS_SERVICE_ID,
         import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          to_email: usuario.email,
-          nombre: usuario.nombre || 'cliente',
-          pedido_id: pedido?.id ?? '-',
-          productos: carrito
-            .map((i) => `${i.cantidad || 1} x ${i.nombre} - S/ ${(Number(i.precio) * Number(i.cantidad || 1)).toFixed(2)}`)
-            .join('\n'),
-          total: totalPagar.toFixed(2),
-          metodo: metodoPago === 'Yape / Plin' ? `Yape/Plin (Op. ${operacionYape.trim()})` : 'Tarjeta',
-          fecha_entrega: fechaEntrega,
-          direccion: direccion.trim() || 'Recojo en tienda',
-        },
+        armarDatosRecibo(pedido),
         { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
       );
     } catch (err) {
@@ -135,7 +146,9 @@ export default function Carrito() {
         metodoPago:
           metodoPago === 'Yape / Plin'
             ? `Yape/Plin (Op. ${operacionYape.trim()})`
-            : 'Tarjeta Crédito/Débito',
+            : metodoPago === 'Mercado Pago'
+              ? 'Mercado Pago (pendiente)'
+              : 'Tarjeta Crédito/Débito',
         total: Number(totalPagar.toFixed(2)),
         items: carrito.map((item) => ({
           id: Number(item.id),
@@ -144,6 +157,17 @@ export default function Carrito() {
           precio: Number(item.precio),
         })),
       });
+
+      // Mercado Pago: se cobra en su página y el recibo sale cuando el pago se aprueba
+      if (metodoPago === 'Mercado Pago') {
+        if (usuario?.email) {
+          localStorage.setItem('dulceSelvaReciboPendiente', JSON.stringify(armarDatosRecibo(pedido)));
+        }
+        const { data: pago } = await connectDB.post('/pagos/crear', { pedidoId: pedido.id });
+        vaciarTodoElCarrito();
+        window.location.href = pago.url;
+        return;
+      }
 
       await enviarRecibo(pedido);
 
@@ -330,9 +354,24 @@ export default function Carrito() {
                     >
                       Tarjeta Crédito/Débito
                     </button>
+                    {mpHabilitado && (
+                      <button
+                        type="button"
+                        className={metodoPago === 'Mercado Pago' ? 'activo' : ''}
+                        onClick={() => setMetodoPago('Mercado Pago')}
+                      >
+                        Mercado Pago
+                      </button>
+                    )}
                   </div>
 
-                  {metodoPago === 'Yape / Plin' ? (
+                  {metodoPago === 'Mercado Pago' ? (
+                    <p className="checkout_qr_hint">
+                      Al confirmar te llevaremos a la página segura de <strong>Mercado Pago</strong>,
+                      donde puedes pagar con <strong>Yape</strong> o con tarjeta. El pedido se confirma
+                      cuando Mercado Pago aprueba el pago.
+                    </p>
+                  ) : metodoPago === 'Yape / Plin' ? (
                     <>
                       <p className="checkout_qr_hint">
                         Escanea el QR empresarial o transfiere al <strong>982 345 678</strong>:
@@ -421,7 +460,9 @@ export default function Carrito() {
                   >
                     {procesando
                       ? 'Confirmando pago...'
-                      : `Confirmar Pago de S/ ${totalPagar.toFixed(2)}`}
+                      : metodoPago === 'Mercado Pago'
+                        ? `Ir a pagar S/ ${totalPagar.toFixed(2)} con Mercado Pago`
+                        : `Confirmar Pago de S/ ${totalPagar.toFixed(2)}`}
                   </button>
 
                   <div className="checkout_footer_links">
