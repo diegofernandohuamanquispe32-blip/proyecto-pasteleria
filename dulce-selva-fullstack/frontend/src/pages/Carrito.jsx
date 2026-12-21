@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import connectDB from '../api/connectDB';
+import emailjs from '@emailjs/browser';
 
 export default function Carrito() {
   const contexto = useCart() || {};
@@ -83,6 +84,32 @@ export default function Carrito() {
     navigate('/');
   };
 
+  // Envía el recibo del pedido al correo del cliente (EmailJS)
+  const enviarRecibo = async (pedido) => {
+    if (!usuario?.email) return; // sin sesión no hay correo al que enviar
+    try {
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
+        {
+          to_email: usuario.email,
+          nombre: usuario.nombre || 'cliente',
+          pedido_id: pedido?.id ?? '-',
+          productos: carrito
+            .map((i) => `${i.cantidad || 1} x ${i.nombre} - S/ ${(Number(i.precio) * Number(i.cantidad || 1)).toFixed(2)}`)
+            .join('\n'),
+          total: totalPagar.toFixed(2),
+          metodo: metodoPago === 'Yape / Plin' ? `Yape/Plin (Op. ${operacionYape.trim()})` : 'Tarjeta',
+          fecha_entrega: fechaEntrega,
+          direccion: direccion.trim() || 'Recojo en tienda',
+        },
+        { publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY }
+      );
+    } catch (err) {
+      console.error('No se pudo enviar el recibo:', err);
+    }
+  };
+
   const confirmarPedido = async (e) => {
     e.preventDefault();
     if (carrito.length === 0) return;
@@ -98,7 +125,7 @@ export default function Carrito() {
         ? `${fechaEntrega} — ${direccion.trim()}`
         : fechaEntrega;
 
-      await connectDB.post('/pedidos', {
+      const { data: pedido } = await connectDB.post('/pedidos', {
         nombreCliente: usuario?.nombre
           ? `${usuario.nombre} ${usuario.apellido || ''}`.trim()
           : 'Cliente Web',
@@ -117,6 +144,8 @@ export default function Carrito() {
           precio: Number(item.precio),
         })),
       });
+
+      await enviarRecibo(pedido);
 
       vaciarTodoElCarrito();
       setPasoPago(false);
