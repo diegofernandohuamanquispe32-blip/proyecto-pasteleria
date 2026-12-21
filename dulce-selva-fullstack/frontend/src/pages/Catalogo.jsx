@@ -525,6 +525,31 @@ export default function Catalogo() {
     }
   };
 
+  // Ingreso con Google desde la ventana de la página principal
+  const manejarGoogleCatalogo = async () => {
+    setErrorAuth('');
+    setCargandoAuth(true);
+    try {
+      const cred = await loginConGoogle();
+      const idToken = await cred.user.getIdToken();
+      const res = await connectDB.post('/auth/firebase', { idToken });
+      const userData = res.data;
+
+      localStorage.setItem('dulceSelvaUser', JSON.stringify(userData));
+      if (typeof contexto.setUsuario === 'function') {
+        contexto.setUsuario(userData);
+      }
+      setModalAuth(false);
+
+      if (userData.rol === 'ADMIN') {
+        navigate('/admin');
+      }
+    } catch (err) {
+      setErrorAuth(err.response?.data?.error || 'No se pudo iniciar sesión con Google.');
+    } finally {
+      setCargandoAuth(false);
+    }
+  };
   const saboresDisponiblesExplorador = campanaActiva
     ? campanaActiva.sabores
     : SABORES_BASE;
@@ -1885,6 +1910,15 @@ export default function Catalogo() {
                   : modoAuth === 'login'
                     ? 'INICIAR SESIÓN EN SU CUENTA'
                     : 'CREAR MI CUENTA'}
+              </button>
+              <button
+                type="button"
+                onClick={manejarGoogleCatalogo}
+                disabled={cargandoAuth}
+                className="auth_modal_box__submit"
+                style={{ marginTop: '10px', background: '#fff', color: '#3c4043', border: '1px solid #dadce0' }}
+              >
+                Continuar con Google
               </button>
             </form>
 
