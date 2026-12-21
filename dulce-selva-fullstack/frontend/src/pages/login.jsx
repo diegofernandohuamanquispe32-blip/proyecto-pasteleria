@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import connectDB from '../api/connectDB';
-import { loginConGoogle } from '../services/authService';
 import { loginConGoogle, recuperarContrasena } from '../services/authService';
 
 export default function Login() {
