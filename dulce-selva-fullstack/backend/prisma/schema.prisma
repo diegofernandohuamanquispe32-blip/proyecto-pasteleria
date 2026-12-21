@@ -14,6 +14,7 @@ model Usuario {
   celular  String
   email    String    @unique
   pass     String
+  firebaseUid String?  @unique
   rol      String    @default("CLIENTE")
   pedidos  Pedido[]
   reservas Reserva[]
