@@ -15,6 +15,10 @@ initializeApp({
   }),
 });
 const prisma = new PrismaClient();
+const { MercadoPagoConfig, Preference, Payment } = require('mercadopago');
+const mpCliente = process.env.MP_ACCESS_TOKEN
+  ? new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN })
+  : null;
 async function enviarAGoogleSheets(payload) {
   const url = process.env.GOOGLE_SHEETS_WEBHOOK_URL;
   if (!url) return;
@@ -423,6 +427,126 @@ app.delete('/api/usuarios/:id', async (req, res) => {
   }
 });
 
+async function actualizarPagoPedido(pedidoId, pago) {
+  const actual = await prisma.pedido.findUnique({
+    where: { id: pedidoId },
+    include: { productos: true },
+  });
+  if (!actual) return null;
+
+  const textos = {
+    approved: 'aprobado',
+    rejected: 'rechazado',
+    cancelled: 'cancelado',
+    in_process: 'en proceso',
+    pending: 'pendiente',
+  };
+  const metodoPago = `Mercado Pago (${textos[pago.status] || pago.status} · pago ${pago.id})`;
+  const fallido = pago.status === 'rejected' || pago.status === 'cancelled';
+
+  return prisma.$transaction(async (tx) => {
+    // Si el pago falló, el pedido se cancela y el stock vuelve a la vitrina
+    if (fallido && actual.estado !== 'Cancelado') {
+      for (const det of actual.productos) {
+        await tx.producto.update({
+          where: { id: det.productoId },
+          data: { stock: { increment: det.cantidad } },
+        });
+      }
+    }
+    return tx.pedido.update({
+      where: { id: pedidoId },
+      data: { metodoPago, ...(fallido && { estado: 'Cancelado' }) },
+    });
+  });
+}
+
+// 1) Crea el cobro en Mercado Pago y devuelve el enlace de pago
+app.post('/api/pagos/crear', async (req, res) => {
+  if (!mpCliente) {
+    return res.status(503).json({ error: 'Mercado Pago no está configurado en el servidor' });
+  }
+  try {
+    const pedidoId = parseInt(req.body.pedidoId, 10);
+    const pedido = await prisma.pedido.findUnique({
+      where: { id: pedidoId },
+      include: { productos: { include: { producto: true } } },
+    });
+    if (!pedido) return res.status(404).json({ error: 'El pedido no existe' });
+
+    const frontend = (process.env.FRONTEND_URL || '').replace(/\/$/, '');
+    const api = (process.env.API_URL || '').replace(/\/$/, '');
+
+    const body = {
+      // Los precios salen de la base de datos, no del navegador
+      items: pedido.productos.map((d) => ({
+        id: String(d.productoId),
+        title: d.producto.nombre,
+        quantity: d.cantidad,
+        unit_price: Number(d.producto.precio),
+        currency_id: 'PEN',
+      })),
+      payer: { email: pedido.emailUsuario },
+      external_reference: String(pedido.id),
+      back_urls: {
+        success: `${frontend}/pago-resultado`,
+        failure: `${frontend}/pago-resultado`,
+        pending: `${frontend}/pago-resultado`,
+      },
+      auto_return: 'approved',
+      statement_descriptor: 'DULCE SELVA',
+    };
+    if (api) body.notification_url = `${api}/api/pagos/webhook`;
+
+    const preferencia = await new Preference(mpCliente).create({ body });
+    const esPrueba = process.env.MP_ACCESS_TOKEN.startsWith('TEST-');
+    const url = esPrueba
+      ? preferencia.sandbox_init_point || preferencia.init_point
+      : preferencia.init_point;
+
+    res.json({ url, preferenciaId: preferencia.id });
+  } catch (error) {
+    console.error('Error creando el pago en Mercado Pago:', error.message);
+    res.status(500).json({ error: 'No se pudo iniciar el pago con Mercado Pago' });
+  }
+});
+
+// 2) Mercado Pago avisa aquí cuando cambia el estado de un pago (webhook)
+app.post('/api/pagos/webhook', async (req, res) => {
+  res.sendStatus(200); // se responde de inmediato para que Mercado Pago no reintente
+  if (!mpCliente) return;
+  try {
+    const tipo = req.body?.type || req.query.type || req.query.topic;
+    const pagoId = req.body?.data?.id || req.query['data.id'] || req.query.id;
+    if (tipo !== 'payment' || !pagoId) return;
+
+    const pago = await new Payment(mpCliente).get({ id: pagoId });
+    const pedidoId = parseInt(pago.external_reference, 10);
+    if (pedidoId) await actualizarPagoPedido(pedidoId, pago);
+  } catch (error) {
+    console.error('Error en el webhook de Mercado Pago:', error.message);
+  }
+});
+
+// 3) La tienda consulta el estado real del pago al volver de Mercado Pago
+app.get('/api/pagos/estado/:pagoId', async (req, res) => {
+  if (!mpCliente) {
+    return res.status(503).json({ error: 'Mercado Pago no está configurado en el servidor' });
+  }
+  try {
+    const pago = await new Payment(mpCliente).get({ id: req.params.pagoId });
+    const pedidoId = parseInt(pago.external_reference, 10) || null;
+    if (pedidoId) await actualizarPagoPedido(pedidoId, pago);
+    res.json({ status: pago.status, pedidoId, monto: pago.transaction_amount });
+  } catch (error) {
+    console.error('Error consultando el pago:', error.message);
+    res.status(400).json({ error: 'No se pudo verificar el pago' });
+  }
+});
+const { MercadoPagoConfig, Preference, Payment } = require('mercadopago');
+const mpCliente = process.env.MP_ACCESS_TOKEN
+  ? new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN })
+  : null;
 app.listen(PORT, () => {
   console.log(`Servidor Dulce Selva corriendo en http://localhost:${PORT}`);
 });
