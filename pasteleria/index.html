@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DULCE SELVA - Tienda de Tortas & Postres</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  
+  
+  <header class="encabezado">
+    <div class="encabezado_marca">
+      <div class="encabezado_titulos">
+        <h1 class="encabezado_nombre">DULCE SELVA</h1>
+        <p class="encabezado_subtitulo">TIENDA DE TORTAS & POSTRES</p>
+      </div>
+    </div>
+    
+    <div class="barra_busqueda">
+      <input type="text" class="busqueda_input" placeholder="Buscar tortas, postres..">
+      <button class="boton_busqueda" aria-label="Buscar"></button>
+    </div>
+    
+    <div class="encabezado_acciones">
+      <button class="boton boton_contorno"> Puerto Maldonado</button>
+      <a href="login.html" class="boton boton_contorno"> Iniciar Sesión / Registrarse</a>
+      <button class="boton boton_carrito"> Mi Carrito <span class="insignia insignia_carrito">0</span></button>
+    </div>
+  </header>
+  
+  <nav class="navegacion">
+    <ul class="navegacion_lista">
+      <li class="navegacion_item"><a href="#" class="navegacion_enlace enlace_activo">Todos</a></li>
+      <li class="navegacion_item"><a href="#" class="navegacion_enlace">Tortas Finas</a></li>
+      <li class="navegacion_item"><a href="#" class="navegacion_enlace">Paiss & Tartas</a></li>
+      <li class="navegacion_item"><a href="#" class="navegacion_enlace">Cupcakes</a></li>
+      <li class="navegacion_item"><a href="#" class="navegacion_enlace">Postres Fríos</a></li>
+    </ul>
+  </nav>
+  
+  <section class="portada">
+    <div class="portada_contenido">
+      <span class="insignia insignia_portada">REPOSTERÍA</span>
+      <h2 class="portada_titulo">Tortas Al Gusto del Cliente</h2>
+      <p class="portada_descripcion">Tortas deliciosas. Pasteles recién horneados con ingredientes premium para hacer inolvidable tu evento.</p>
+    </div>
+  </section>
+  
+  <main class="contenedor_principal">
+    <div class="encabezado_catalogo">
+      <h2 class="catalogo_titulo">Nuestra Vitrina Dulce</h2>
+      <div class="catalogo_filtro">
+        <label for="ordenar" class="catalogo_etiqueta">Ordenar por:</label>
+        <select id="ordenar" class="catalogo_select">
+          <option value="popular">Más populares</option>
+          <option value="precio_menor">Precio: Menor a Mayor</option>
+          <option value="precio_mayor">Precio: Mayor a Menor</option>
+        </select>
+      </div>
+    </div>
+    
+    <section class="cuadricula_productos">
+      <!-- TARJETA 1 -->
+      <article class="tarjeta tarjeta_oferta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=500" alt="Torta de Fresas con Chantilly" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">TORTAS</span>
+          </div>
+          <h3 class="tarjeta_titulo">Torta de Fresas</h3>
+          <p class="tarjeta_descripcion">Suave bizcochuelo de vainilla bañado en almíbar, relleno con abundante crema chantilly y fresas frescas.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 72.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+      
+      <article class="tarjeta tarjeta_favorito">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?w=500" alt="Torta Red Velvet" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">TORTAS</span>
+          </div>
+          <h3 class="tarjeta_titulo">Torta Velvet Imperial</h3>
+          <p class="tarjeta_descripcion">Bizcocho aterciopelado de cacao suave con capas de frosting de queso crema Philadelphia y toque de vainilla.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 85.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+      
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=500" alt="Torta Moka y Caramelo" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">TORTAS</span>
+          </div>
+          <h3 class="tarjeta_titulo">Torta de Chocolate</h3>
+          <p class="tarjeta_descripcion">Combinación de café gourmet, crema moka artesanal y un goteo irresistible de caramelo toffee salado.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 78.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+    
+      
+      <article class="tarjeta tarjeta_favorito">
+        <div class="tarjeta_encabezado">
+          <img src="https://capriccioperu.com/wp-content/uploads/2020/04/Delicia_Lucuma_1.jpg" alt="Torta de Lúcuma con Manjar" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">TORTAS</span>
+          </div>
+          <h3 class="tarjeta_titulo">Torta de Lucuma</h3>
+          <p class="tarjeta_descripcion">Suave bizcochuelo relleno con mousse de pura pulpa de lúcuma y capas de dulce de leche artesanal.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 80.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+      
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1542826438-bd32f43d626f?w=500" alt="Torta Óreo Cookies and Cream" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">TORTAS</span>
+          </div>
+          <h3 class="tarjeta_titulo">Torta Oreo</h3>
+          <p class="tarjeta_descripcion">Capas de bizcocho húmedo de chocolate con crema especial de galletas Óreo trituradas y ganache.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 72.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+      
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://jameaperu.com/assets/images/torta-de-maracuya_800x534.webp" alt="Torta de Maracuyá" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">TORTAS</span>
+          </div>
+          <h3 class="tarjeta_titulo">Torta de Maracuya</h3>
+          <p class="tarjeta_descripcion">Bizcocho liviano con mousse aireado de maracuyá amazónico y espejo brillante de reducción agridulce.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 75.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+      
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1533134242443-d4fd215305ad?w=500" alt="Cheesecake de Frutos Rojos" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">POSTRES</span>
+          </div>
+          <h3 class="tarjeta_titulo">Pai de Frutos Rojos</h3>
+          <p class="tarjeta_descripcion">Suave base de galleta con crema de queso horneada y coulis artesanal de frambuesas.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 70.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+      
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1587668178277-295251f900ce?w=500" alt="Cupcakes Red Velvet" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">POSTRES</span>
+          </div>
+          <h3 class="tarjeta_titulo">Cupcakes</h3>
+          <p class="tarjeta_descripcion">Esponjosos cupcakes de terciopelo rojo coronados con frosting de queso crema suave.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 38.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article> 
+      
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1568571780765-9276ac8b75a2?w=500" alt="Pie de Manzana" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">POSTRES</span>
+          </div>
+          <h3 class="tarjeta_titulo">Pai de Manzana</h3>
+          <p class="tarjeta_descripcion">Masa hojaldrada rellena de manzanas caramelizadas con canela y nuez moscada.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 58.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+
+       <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTrVIUfGAi9ruGXvKqYjE3nb5YjJHPNclJNgbPZV0vOzg&s=10" alt="Crema Volteada Tradicional" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">POSTRES</span>
+          </div>
+          <h3 class="tarjeta_titulo">Crema Volteada</h3>
+          <p class="tarjeta_descripcion">Textura suave, sedosa y fresca, bañada en abundante caramelo dorado con toque de vainilla.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 48.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1541783245831-57d6fb0926d3?w=500" alt="Mousse de Chocolate" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">POSTRES</span>
+          </div>
+          <h3 class="tarjeta_titulo">Mousse de Chocolate</h3>
+          <p class="tarjeta_descripcion">Espuma aireada y ligera elaborada con chocolate negro al 70% de cacao y delicadas virutas crocantes.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 42.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+
+       <article class="tarjeta">
+        <div class="tarjeta_encabezado">
+          <img src="https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=500" alt="Tiramisú de Café Espresso" class="tarjeta_imagen">
+        </div>
+        <div class="tarjeta_cuerpo">
+          <div class="tarjeta_meta">
+            <span class="tarjeta_categoria">POSTRES</span>
+          </div>
+          <h3 class="tarjeta_titulo">Tiramisu</h3>
+          <p class="tarjeta_descripcion">Capas de bizcotelas artesanales bañadas en café espresso, suave queso mascarpone y cacao puro en polvo.</p>
+        </div>
+        <div class="tarjeta_pie">
+          <div class="caja_precio">
+            <span class="etiqueta_precio">PRECIO</span>
+            <span class="monto_precio">S/ 62.00</span>
+          </div>
+          <button class="boton boton_agregar"> Añadir</button>
+        </div>
+      </article>
+
+
+    </section>
+  </main>
+  
+  <section class="pedido_personalizado">
+    <div class="pedido_contenedor">
+      <div class="pedido_encabezado">
+        <h2 class="pedido_titulo">Haz tu Pedido Personalizado o Reserva</h2>
+        <p class="pedido_subtitulo">Cotiza en tiempo real la torta de tus sueños para cumpleaños o eventos.</p>
+      </div>
+      <div class="pedido_contenido">
+        
+        <form class="formulario formulario_grid">
+          <div class="campo_grupo">
+            <label for="cNombre" class="campo_etiqueta">Nombre Completo:</label>
+            <input type="text" id="cNombre" class="campo_input" placeholder="Ej. Ana Belén" required>
+          </div>
+          <div class="campo_grupo">
+            <label for="cTelefono" class="campo_etiqueta">Teléfono / WhatsApp:</label>
+            <input type="tel" id="cTelefono" class="campo_input" placeholder="987654321" required>
+          </div>
+          <div class="campo_grupo">
+            <label for="cFecha" class="campo_etiqueta">Fecha de Entrega:</label>
+            <input type="date" id="cFecha" class="campo_input" required>
+          </div>
+          <div class="campo_grupo">
+            <label for="cPorciones" class="campo_etiqueta">Tortas y Postres Estimados:</label>
+            <input type="text" id="cPorciones" class="campo_input" placeholder="Ej. 1 torta mediana y 2 fuentes de postre" required>
+            </select>
+          </div>
+          <button type="submit" class="boton boton_carrito boton_completo campo_completo"> Solicitar Reserva por WhatsApp</button>
+        </form>
+      
+      </div>
+    </div>
+  </section>
+  
+  <footer class="pie_pagina">
+    <div class="pie_contenedor">
+      <div class="pie_columna">
+        <h4 class="pie_titulo">DULCE SELVA</h4>
+        <p class="pie_texto">La mejor repostería artesanal de Puerto Maldonado. Calidad y sabor en cada porción.</p>
+      </div>
+      <div class="pie_columna">
+        <h4 class="pie_titulo">Atención & Envíos</h4>
+        <p class="pie_texto">Av. León Velarde 450, Puerto Maldonado</p>
+        <p class="pie_texto">+51 982 345 678</p>
+        <p class="pie_texto">Lun - Sáb: 8:00 am - 8:00 pm</p>
+      </div>
+    </div>
+    <div class="pie_inferior">
+      <p> 2026  DULCE SELVA - Todos los derechos reservados.</p>
+    </div>
+  </footer>
+</body>
+</html>

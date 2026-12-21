@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id       Int       @id @default(autoincrement())
+  nombre   String
+  apellido String
+  celular  String
+  email    String    @unique
+  pass     String
+  rol      String    @default("CLIENTE")
+  pedidos  Pedido[]
+  reservas Reserva[]
+}
+
+model Producto {
+  id          Int             @id @default(autoincrement())
+  nombre      String
+  categoria   String
+  precio      Float
+  stock       Int             @default(5)
+  descripcion String
+  imagen      String
+  destacado   Boolean         @default(false)
+  detalles    DetallePedido[]
+}
+
+model Pedido {
+  id            Int             @id @default(autoincrement())
+  fecha         DateTime        @default(now())
+  fechaEntrega  String
+  metodoPago    String
+  total         Float
+  estado        String          @default("Pendiente")
+  emailUsuario  String
+  nombreCliente String
+  usuarioId     Int?
+  usuario       Usuario?        @relation(fields: [usuarioId], references: [id])
+  productos     DetallePedido[]
+}
+
+model DetallePedido {
+  id         Int      @id @default(autoincrement())
+  pedidoId   Int
+  productoId Int
+  cantidad   Int      @default(1)
+  precio     Float
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  producto   Producto @relation(fields: [productoId], references: [id])
+}
+
+model Reserva {
+  id            Int      @id @default(autoincrement())
+  nombre        String
+  telefono      String
+  fechaEntrega  String
+  detalle       String
+  estado        String   @default("Pendiente")
+  emailUsuario  String
+  fechaRegistro DateTime @default(now())
+  usuarioId     Int?
+  usuario       Usuario? @relation(fields: [usuarioId], references: [id])
+}
