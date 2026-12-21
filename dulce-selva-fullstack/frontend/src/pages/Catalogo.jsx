@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import connectDB from '../api/connectDB';
+import { loginConGoogle } from '../services/authService';
 
 const RESPALDO_FOTOS = {
   tortas: 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=900&q=80',
