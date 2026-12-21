@@ -17,6 +17,17 @@ export const CartProvider = ({ children }) => {
     });
   };
 
+  // Cambia la cantidad de un producto (botones − y +)
+  const actualizarCantidad = (id, cantidad) => {
+    if (cantidad <= 0) {
+      setCarrito((prev) => prev.filter((item) => item.id !== id));
+      return;
+    }
+    setCarrito((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, cantidad } : item))
+    );
+  };
+
   const quitarDelCarrito = (id) => {
     setCarrito((prev) => prev.filter((item) => item.id !== id));
   };
@@ -25,10 +36,21 @@ export const CartProvider = ({ children }) => {
 
   return (
     <CartContext.Provider
-      value={{ carrito, agregarAlCarrito, quitarDelCarrito, vaciarCarrito }}
+      value={{
+        carrito,
+        setCarrito,
+        agregarAlCarrito,
+        actualizarCantidad,
+        quitarDelCarrito,
+        vaciarCarrito,
+      }}
     >
       {children}
     </CartContext.Provider>
+  );
+};
+
+export const useCart = () => useContext(CartContext);
   );
 };
 
